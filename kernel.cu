@@ -2606,6 +2606,7 @@ public:
     // per-call cosine schedule unless this handle explicitly opts out.
     void UseExternalRate(unsigned seed) {
         host_rng.seed(seed);
+        // Rychlost řídím podle validace. Kdyby mi do toho ještě kecal kosinus, můžu rovnou házet korunou.
         lr_scheduler.reset();
     }
 

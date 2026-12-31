@@ -58,6 +58,7 @@ Result fit(const Candidate& c,int gen,int id,const Options& opt,const Data& data
     Result res;
     res.gen=gen;res.id=id;res.rate=c.rate;
     // Include epoch zero. A worse retraining must never evict a better parent.
+    // Nejdřív si změřím, co síť umí před školením. Už jsem párkrát zažil, že pak uměla míň.
     res.loss=score(*engine,n,opt,data,p);
     if(p.cancel.load())return {};
     record(p,c,gen,id,0,res.loss,c.rate,count);
@@ -79,6 +80,7 @@ Result fit(const Candidate& c,int gen,int id,const Options& opt,const Data& data
         }
         record(p,c,gen,id,e,value,rate,count);
         // Keep every real minimum, but ignore round-off when counting patience.
+        // Minimum si schovám. Kvůli šumu na posledním místě ale grafice další noční nezaplatím.
         if(value < anchor-std::max(1e-14,anchor*1e-5)) {
             anchor=value;stagnant=wait=0;
         } else {
@@ -140,6 +142,7 @@ Candidate child(const std::vector<Result>& pool,int index,const Options& o,RNG& 
         for(size_t i=0;i<n->layers.size();++i) {
             auto& dst=n->layers[i];
             const auto& src=b.net->layers[i];
+            // Křížit vrstvy jen podle počtu vah je jako vybírat náhradní díly podle váhy.
             if(compatible(dst,src) && rng()%2) {dst=src;c.mate=b.id;}
         }
     }

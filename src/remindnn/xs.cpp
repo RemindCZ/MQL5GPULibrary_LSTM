@@ -16,6 +16,7 @@ int xs(const double* logits,int n,double* out,const int* path,double* grad,doubl
     double weight[4][7][7]={},pi[5][7]={},err[4][6]={},objective=0;
     int index[4][7]={},at=0;
     pi[0][0]=1;
+    // Cena se vrátit může. Že už cestou trefila 20×S, jí z historie nevymažu.
     for(int t=0;t<4;++t) {
         for(int i=0;i<(t==0?1:7);++i) {
             double z[7]={},mx=0,sum=0;

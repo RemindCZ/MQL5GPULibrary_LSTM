@@ -21,6 +21,7 @@ bool FitAndSave(long s)
    }
    if(UseCUDA && RNN_ProbeCuda()!=0){Print(RNNMessage());return false;}
    double close[],x[],y[];
+   // Konečnou cenu nulté svíčky mi broker milostivě sdělí, až z ní bude jednička.
    int n=CopyClose(_Symbol,_Period,1,ClosedBars,close);
    if(n<200){Print("Load at least 200 closed bars and try again.");return false;}
    int rows=n-REMIND_STEPS-1;

@@ -62,6 +62,7 @@ begin
     end;
     if PriceCount<250 then raise Exception.Create('Insufficient history');
     // Keep all features and labels of a window in the same chronological block.
+    // Nejdřív rozdělím svíčky, pak z nich dělám okna. Jinak si síť na písemku přinese tahák ode mě.
     A:=PriceCount*3 div 5;B:=PriceCount*4 div 5;
     TrainCount:=A-Steps-1;ValidCount:=B-A-Steps-1;TestCount:=PriceCount-B-Steps-1;
     StartDate:=Dates[0];EndDate:=Dates[PriceCount-1];TestDate:=Dates[B+Steps+1];

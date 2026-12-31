@@ -63,6 +63,7 @@ void OnTimer()
       double value[1];long stamp=0,revision=0;int need=0;
       int status=RNN_TryRead(session,job,value,1,need,stamp,revision);
       if(status==RNN_PENDING)return;
+      // Tip na včerejšek si můžu zarámovat. Na dnešní svíčku ho kreslit nebudu.
       if(status==RNN_OK && stamp==(long)origin && revision==version && submitted==origin) {
          double price=startClose*MathExp(value[0]*0.001);
          if(price>0 && MathIsValidNumber(price)) {

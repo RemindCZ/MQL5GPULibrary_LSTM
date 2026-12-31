@@ -94,6 +94,7 @@ struct Task {
 void CALLBACK execute(PTP_CALLBACK_INSTANCE instance,void* context) noexcept {
     std::unique_ptr<Task> task(static_cast<Task*>(context));
     // Keep our code resident even if an indicator is removed before completion.
+    // Zavřel jsem graf, vlákno si toho ovšem nevšimlo. Nechám mu DLL, dokud z ní nevyleze.
     FreeLibraryWhenCallbackReturns(instance,task->reference);
     auto& j=*task->job;
     int code=RNN_OK;

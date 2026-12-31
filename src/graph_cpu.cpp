@@ -143,6 +143,7 @@ class Cpu final:public Engine {
             for(const auto& l:grad.layers)for(auto f:fields)measure(l.*f);
             measure(grad.weights);measure(grad.bias);
             if(!std::isfinite(sq))throw std::runtime_error("Non-finite gradient");
+            // Zkrátím celý gradient. Když ho ořežu po složkách, pošlu síť jinam a pak se strašně divím.
             if(sq>25.0*count*count)scale=5.0/std::sqrt(sq);
         }
         ++updates;double alpha=rate*std::sqrt(1-std::pow(.999,updates))/(1-std::pow(.9,updates));
