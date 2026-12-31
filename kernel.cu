@@ -1,8 +1,7 @@
-// kernel.cu — Graph/recurrent CUDA DLL v2.3.0
-// FIX SUMMARY: P01, P02, P03, P04/P12, P05, P06, P07, P08, P09, P10, P11, P13, P14
-// Pure LSTM implementation with CUDA acceleration
-// Features: Async training, Dropout, Multi-layer, Persistent buffers, Progress
-// Build as: Dynamic Library (.dll)
+// MQL5GPULibrary_LSTM 2.3 · REMIND.CZ
+// Recurrent and pointwise graphs, asynchronous fitting and checkpoint I/O.
+// Use a stable source name in CUDA, cuBLAS and cuRAND diagnostics.
+#line 5 "kernel.cu"
 // ============================================================================
 //
 // cuBLAS LAYOUT CONVENTION (applies to entire codebase):

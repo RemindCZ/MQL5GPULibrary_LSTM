@@ -1,0 +1,49 @@
+REMIND.CZ     /     RemindNN 1.0.0     /     CUDA 13 · Windows x64
+Tomáš Bělák     https://remind.cz/
+
+ENGLISH
+
+This optional module accelerates training and validation. Forecasts run on CPU.
+Use it with the matching RemindNN 1.0.0 Windows package. The build targets
+compute capability 8.6 and was tested on a GeForce RTX 3060. For a different
+target see the build guide. The NVIDIA runtime is not included in this archive.
+
+1. Extract this ZIP separately. Install a compatible NVIDIA driver, the CUDA 13
+   Toolkit and the x64 Microsoft Visual C++ Redistributable if needed.
+2. In PowerShell, from the extracted add-on directory, run the command below.
+   It copies four files from your local toolkit and verifies them. If script
+   execution is restricted, copy the four files listed below manually from
+   CUDA_PATH\bin\x64 or CUDA_PATH\bin. No change to system settings is needed.
+3. Close the client. Copy the prepared RemindNN-CUDA folder beside RemindNN.dll.
+   For MT5 put the folder into MQL5\Libraries, alongside RemindNN.dll.
+4. Choose CUDA in the panel or set UseCUDA=true in RemindNN_Train. If the
+   device fails to initialize, check the dependency versions or select CPU.
+
+ČESKY
+
+Doplněk urychluje trénink a validaci. Predikce se počítá na CPU. Použijte
+balíček RemindNN 1.0.0 pro Windows. Modul cílí na výpočetní schopnost 8.6.
+Ověřil jsem ho na GeForce RTX 3060. Pro jinou architekturu použijte postup
+sestavení v návodu. Knihovny NVIDIA v tomto archivu nejsou.
+
+1. Doplněk rozbalte zvlášť. Potřebujete kompatibilní ovladač NVIDIA, CUDA
+   Toolkit 13 a případně Microsoft Visual C++ Redistributable x64.
+2. Z kořene rozbaleného doplňku spusťte v PowerShellu příkaz níže. Zkopíruje
+   čtyři soubory z místní instalace a ověří jejich otisky. Pokud je spuštění
+   skriptů omezené, přeneste uvedené soubory ručně z CUDA_PATH\bin\x64 nebo
+   CUDA_PATH\bin do RemindNN-CUDA. Nastavení systému není třeba měnit.
+3. Ukončete klienta. Přeneste celou připravenou složku RemindNN-CUDA vedle
+   RemindNN.dll. Pro MT5 ji vložte do MQL5\Libraries vedle RemindNN.dll.
+4. V panelu zvolte CUDA nebo ve skriptu RemindNN_Train nastavte UseCUDA=true.
+   Při chybě zkontrolujte verze knihoven nebo zvolte CPU.
+
+PowerShell
+.\RemindNN-CUDA\Prepare-CUDA.ps1
+
+Manual copy / Ruční přenos
+cudart64_13.dll
+cublas64_13.dll
+cublasLt64_13.dll
+curand64_10.dll
+
+https://github.com/RemindCZ/MQL5GPULibrary_LSTM/blob/master/docs/BUILDING.md

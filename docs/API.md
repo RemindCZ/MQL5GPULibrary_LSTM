@@ -1,6 +1,10 @@
 # DLL API contract
 
-The authoritative declarations are [MQL5GPULibrary.h](../include/MQL5GPULibrary.h) and [MQL5GPULibrary.mqh](../MQL5/Include/MQL5GPULibrary.mqh), with 45 exports in version 2.3.0. ABI: x64 Windows, C linkage, `__stdcall`, `int` booleans (1 success, 0 failure), double buffers at the boundary, float32 on the GPU. Handle, node-ID, size, status and telemetry functions have the distinct return values documented below.
+This page covers `MQL5GPULibrary_LSTM.dll`. For `RemindNN.dll` use the separate [C header](../include/RemindNN.h) and [calling guide](RemindNN.en.md#calling-the-library).
+
+The current [C header](../include/MQL5GPULibrary.h) and [MQL5 include](../MQL5/Include/MQL5GPULibrary.mqh) declare 46 exports. The original 2.3.0 build supplied 45. The additional `DN_UseExternalRate(h, seed)` selects external learning rate control for the RemindNN device module. `DN_GetVersion()` still returns `20300`. Check for the extra export before using it or install the matching device module.
+
+Windows x64 uses C linkage, `__stdcall`, `int` booleans (1 success, 0 failure), double buffers at the boundary and float32 on the GPU. Handle, node-ID, size, status and telemetry functions have the distinct return values documented below.
 
 ## Graph API (2.3.0)
 
@@ -59,7 +63,7 @@ Inputs/targets must be finite and representable as float32. Dimensions are valid
 
 ## Training and telemetry
 
-`DN_Train[Async](h, epochs, target_mse, lr, wd)` requires loaded data, positive epochs and learning rate, and finite nonnegative target MSE/weight decay. A zero MSE target disables early stopping. The scheduler restarts per training call; Adam moments and its bias-correction step continue across calls/data reloads. Loading a checkpoint or restoring weights resets Adam.
+`DN_Train` and `DN_TrainAsync` take `(h, epochs, target_mse, lr, wd)`. They require loaded data, positive epochs and learning rate, and finite nonnegative target MSE and weight decay. A zero MSE target disables early stopping. By default, the cosine schedule restarts on each call. If the handle opts into `DN_UseExternalRate`, the caller controls the rate. Adam moments and its bias-correction step continue across calls and data reloads. Loading a checkpoint or restoring weights resets Adam.
 
 Full-dataset MSE is measured at epoch 1, every 50 epochs, the last scheduled epoch and final completion/cancellation. Early stopping is checked at those evaluation points. MSE failure or non-finite gradients/loss fails the training run. The final result corresponds to the returned weights, including cancellation between periodic evaluations.
 

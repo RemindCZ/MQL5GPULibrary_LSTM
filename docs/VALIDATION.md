@@ -1,4 +1,19 @@
-# DNForecast 3.0 verification
+# Verification records
+
+## RemindNN 1.0.0
+
+I ran the [same eight passes](RemindNN-check.md) from both extracted packages on Windows x64. The worker trained on 583 windows, selected weights on the next 183 and scored the remaining 183. All prices in this check are synthetic.
+
+| Backend | Final test MSE | Unchanged close MSE |
+| --- | ---: | ---: |
+| CPU | 0.3263136746 | 0.4081266222 |
+| CUDA 13, GeForce RTX 3060 | 0.3263136739 | 0.4081266222 |
+
+The [runtime tests](../tests/remindnn_tests.cpp) exercise eight sessions with 512 requests, result retrieval and release. They check 2,048 order constraints for XS probabilities and compare 345 derivatives with finite differences. The combined build passed nine CTest targets. I also ran `remindnn_tests.exe --cuda` against the packaged device module.
+
+MetaEditor compiled `RemindNN_Train` and `RemindNN_Price` with zero errors and zero warnings. The package check runs the worker outside MT5. It does not test a live broker connection or trading performance. See [build and verification](BUILDING.md) to repeat the checks.
+
+## DNForecast 3.0 verification
 
 Windows x64, Xeon E5-2680 v4, MSVC 19.44 and ONNX Runtime CPU 1.23.2. The combined build passed the C executable, both ABI contracts, native validation, financial dataset tests, asynchronous runtime, CUDA tests and version 2.3 checkpoint parity. The standalone reference build passed all five CTest targets without an ONNX SDK or CUDA. The optional ONNX authoring test separately exercised all six fields of a mixed per-horizon policy.
 

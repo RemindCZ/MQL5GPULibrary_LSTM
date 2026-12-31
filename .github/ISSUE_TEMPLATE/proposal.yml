@@ -1,0 +1,20 @@
+name: Suggest an improvement / Navrhnout změnu
+description: Describe a workflow or a calculation you would like to improve.
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do? / Co chcete vyřešit?
+      description: Name the component and the step that gets in your way. English or Czech is welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: How would we test it? / Jak poznáme zlepšení?
+      description: A small synthetic example, a comparison or a sketch of the result is enough.
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: Please keep account details and private market data out of public issues.

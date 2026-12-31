@@ -1,1 +1,1 @@
-CUDA-accelerated open-source LSTM DLL for MetaTrader 5 with asynchronous training, lock-free progress reporting, dropout, checkpointing, and model serialization.
+Neural networks for MetaTrader 5 and Windows x64. Train LSTM, GRU and Elman RNN models on CPU or CUDA, compare them with the last close and run forecasts from MQL5, C++ or Lazarus.

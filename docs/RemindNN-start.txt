@@ -1,0 +1,41 @@
+REMIND.CZ     /     RemindNN 1.0.0     /     Windows x64
+Tomáš Bělák     https://remind.cz/
+
+ENGLISH
+
+1. Extract the complete ZIP into a writable folder.
+2. Open Demo-EN.cmd to train on 1,000 synthetic closes. No login is needed.
+   Alternatively run RemindNNPanel.exe -en and open examples\remindnn\Demo-H1.csv.
+3. Compare Lowest MSE with Unchanged close. This example checks the software.
+   For an independent test, open docs\RemindNN-check.md and run the worker.
+
+For MT5 use File > Open Data Folder. Copy the files under MQL5 to the matching
+terminal subfolders. Refresh Navigator. Run RemindNN_Train on a chart, inspect
+the log and attach RemindNN_Price to that same chart. Allow DLL imports only
+for files you trust. These examples send no orders.
+
+Full guide        docs\RemindNN.en.md
+CUDA 13           Optional, distributed separately. Start with CPU.
+Verification      SHA256SUMS.txt lists individual files. For the ZIP checksum
+                  see the release page below.
+
+ČESKY
+
+1. Rozbalte celý ZIP do složky, kam můžete zapisovat.
+2. Spusťte Demo-CS.cmd. Síť se začne učit z tisíce syntetických cen.
+   Případně otevřete RemindNNPanel.exe a vyberte examples\remindnn\Demo-H1.csv.
+3. Porovnejte Nejnižší MSE s hodnotou Nezměněná cena. Ukázka ověřuje výpočet.
+   Pro test na odložených datech použijte Worker podle docs\RemindNN-check.md.
+
+V MT5 zvolte Soubor > Otevřít složku dat. Soubory ze složky MQL5 přeneste
+do odpovídajících podsložek terminálu. Obnovte seznam v Navigátoru. Na grafu
+spusťte RemindNN_Train, zkontrolujte deník a na stejný graf přidejte
+RemindNN_Price. Import DLL povolte jen u ověřených souborů. Obě ukázky
+pracují bez obchodních pokynů.
+
+Úplný návod       docs\RemindNN.cs.md
+CUDA 13           Volitelný doplněk ke stažení zvlášť. Začněte na CPU.
+Kontrola souborů  SHA256SUMS.txt obsahuje otisky jednotlivých souborů.
+                  Otisk celého ZIPu je na stránce vydání.
+
+https://github.com/RemindCZ/MQL5GPULibrary_LSTM/releases/tag/remindnn-v1.0.0

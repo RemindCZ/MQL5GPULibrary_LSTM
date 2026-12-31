@@ -1,4 +1,6 @@
 // Included by kernel.cu after the recurrent layer definitions.
+// Keep the build machine's absolute path out of diagnostics.
+#line 4 "src/graph_layers.cuh"
 __global__ void kPointwise(int n, int width, float* y, const float* bias, int activation) {
     int i = blockIdx.x * blockDim.x + threadIdx.x;
     if (i >= n) return;
