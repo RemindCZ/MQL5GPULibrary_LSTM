@@ -4,6 +4,12 @@
 
 RemindNN trains a candidate in the background while forecasts continue on the current weights. Every forecast returns its input time and model revision. The caller decides when to switch models and can roll back one revision. CPU training and inference require only the Windows x64 DLL. CUDA accelerates training and validation through a separate module. The examples run locally without Python or ONNX Runtime and send no orders.
 
+## Start without an account
+
+Extract the [Windows x64 ZIP](https://github.com/RemindCZ/MQL5GPULibrary_LSTM/releases/download/remindnn-v1.0.0/RemindNN-1.0.0-win64.zip) and open `Demo-EN.cmd`. It starts the panel on the included synthetic series. For manual launch, run `RemindNNPanel.exe -en` and open [Demo-H1.csv](../examples/remindnn/Demo-H1.csv). The [reference check](RemindNN-check.md) uses the command-line worker with a fixed eight-pass ceiling. A panel run can continue beyond that point.
+
+The [release page](https://github.com/RemindCZ/MQL5GPULibrary_LSTM/releases/tag/remindnn-v1.0.0) lists the SHA-256 digest for each ZIP. Compare it with `Get-FileHash .\RemindNN-1.0.0-win64.zip` before extracting. The files are unsigned. The ZIP contains the default CPU runtime and no trained model.
+
 ## First forecast in MetaTrader 5
 
 1. Select **File → Open Data Folder** and open `MQL5`. Put [RemindNN.dll](../MQL5/Libraries/RemindNN.dll) in `Libraries`, [RemindNN_Train.ex5](../MQL5/Scripts/RemindNN_Train.ex5) in `Scripts` and [RemindNN_Price.ex5](../MQL5/Indicators/RemindNN_Price.ex5) in `Indicators`. To compile the [script](../MQL5/Scripts/RemindNN_Train.mq5) and [indicator](../MQL5/Indicators/RemindNN_Price.mq5), also place [RemindNN.mqh](../MQL5/Include/RemindNN.mqh) in `Include`.
@@ -37,6 +43,21 @@ Each line gives the type, width, activation, dropout, merge and parent indices. 
 - The original weights compete at epoch zero. A plateau halves the learning rate at intervals. Every lower validation MSE is saved. Only improvements exceeding `max(1e−14, reference MSE × 1e−5)` reset patience. The panel and worker use eight passes of patience per candidate. The MT5 default is twelve. A worker epoch ceiling of zero allows training until the plateau.
 - Evolution retains the best parent, crosses matching layers and perturbs parameters, learning rates and optionally layer widths. Incompatible layers are initialized again after a resize. The graph editor controls the connections.
 - Standard fitting optimizes MSE. `RNN_XSDecode` and `RNN_XSLoss` are separate mathematical utilities. They map 69 logits to four horizons (1, 5, 15, 60 minutes) and six thresholds (5, 10, 20, 30, 50, 100 initial spreads). The observed state at each horizon counts thresholds already reached, from 0 to 6. The maximum excursion cannot decrease. The loss combines mean transition negative log likelihood with mean squared error over the 24 probabilities and returns the logit gradient. The next-close examples do not train this objective.
+
+## CUDA 13
+
+The [optional module](https://github.com/RemindCZ/MQL5GPULibrary_LSTM/releases/download/remindnn-v1.0.0/RemindNN-1.0.0-CUDA13-sm86.zip) targets compute capability 8.6. I tested it on a GeForce RTX 3060. It needs a compatible NVIDIA driver, CUDA Toolkit 13 and the x64 Visual C++ runtime. Extract it separately. From the extracted add-on directory run `.\RemindNN-CUDA\Prepare-CUDA.ps1` or copy the four libraries listed in `CUDA.txt` manually. The script reads only the installed toolkit and will refuse conflicting files.
+
+Place the prepared `RemindNN-CUDA` folder alongside `RemindNN.dll` in the desktop folder or in `MQL5\Libraries`. Choose **CUDA** in the panel or set `UseCUDA=true` in the training script. If the device check fails, verify the paths and use CPU until it succeeds. Inference stays on CPU.
+
+## If a forecast is missing
+
+| What you see | Check first |
+| --- | --- |
+| No model file | Run the training script on the same symbol and timeframe. Check the log for the exact path, including any symbol suffix. |
+| A single blue point | The example starts when attached. Each subsequent closed bar adds a forecast. |
+| New weights have no effect | The indicator freezes its model on attach. Reload it to switch files. |
+| A warning about the unchanged close | The candidate missed the validation benchmark. Keep the prior file if it performed better. |
 
 ## Build and test
 

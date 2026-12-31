@@ -1,0 +1,42 @@
+name: Report a problem / Nahlásit chybu
+description: Help me reproduce a failure in a specific release. Česky i anglicky.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please remove account numbers, credentials and private prices. For security concerns use [private contact](https://remind.cz/ask-me-via-youtube/?lang=cs).
+        Vynechte čísla účtů, hesla a soukromá data.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component / Součást
+      options:
+        - RemindNN desktop or worker
+        - RemindNN DLL or MT5
+        - RemindNN CUDA
+        - DNForecast or Studio
+        - MQL5GPULibrary_LSTM
+        - Documentation or download
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Release and environment / Verze a prostředí
+      placeholder: RemindNN 1.0.0, Windows x64, CPU
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How can I reproduce it? / Jak chybu zopakuji?
+      description: Include a command or steps, graph, seed and a synthetic input if possible.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual result / Očekávaný a skutečný výsledek
+      description: Include a short, anonymised error message where relevant.
+    validations:
+      required: true

@@ -1,5 +1,25 @@
 # Build and verification
 
+## RemindNN 1.0
+
+Start in the repository root in an x64 Developer PowerShell for Visual Studio 2022. Install CMake and Ninja. For a CPU build and the native tests, run `.\tools\build_remindnn.ps1`. Add `-Lazarus` for the Win64 panel and worker, and `-MetaEditor` for the two EX5 files.
+
+The following build also exercises the optional GPU path. It uses the CUDA 13 Toolkit at `CUDA_PATH` and targets the RTX 3060 used in the [verification record](VALIDATION.md). Change the tool paths to match your installation. Use a fresh output directory for each package and test.
+
+```powershell
+.\tools\build_remindnn.ps1 -Cuda -Architecture 86 -Lazarus C:\lazarus `
+    -MetaEditor 'C:\Program Files\MetaTrader 5\MetaEditor64.exe'
+.\tools\package_remindnn.ps1 -BuildDirectory .\build-remindnn-gpu `
+    -Lazarus C:\lazarus -OutputDirectory .\build-remindnn-gpu\release `
+    -CudaModule .\build-remindnn-gpu\RemindNN-CUDA\RemindNN.Device.dll
+.\tests\test_remindnn_package.ps1 -ReleaseDirectory .\build-remindnn-gpu\release `
+    -WorkDirectory .\build-remindnn-gpu\unpacked -Toolkit $env:CUDA_PATH
+```
+
+For a CPU-only package, build with both tool paths but omit `-Cuda -Architecture 86`. Substitute `build-remindnn-cpu` throughout and omit `-CudaModule` and `-Toolkit`. To build for a different GPU, use the appropriate `-Architecture` and keep that device DLL separate from the published `sm86` package.
+
+The packaging script copies only the listed files and writes SHA-256 manifests. The [package test](../tests/test_remindnn_package.ps1) checks the archives, compares the MT5 and desktop DLLs and runs the synthetic series in a clean directory. With `-Toolkit` it also prepares the CUDA dependencies twice and repeats training on the GPU. No MT5 terminal or account is required for this check.
+
 ## DNForecast 3
 
 The default build produces the portable reference runtime. For the Windows release extract the official Microsoft ONNX Runtime x64 C/C++ SDK 1.23.2 and pass its directory to CMake. The SDK is optional for the reference. The legacy CUDA adapter looks for the version 2.3 DLL alongside DNForecast when opening a DN3V2 bundle.

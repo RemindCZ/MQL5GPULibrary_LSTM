@@ -1,6 +1,18 @@
 # Changelog
 
-## 3.3.0
+## RemindNN 1.0.0
+
+[Windows x64 and CUDA downloads](https://github.com/RemindCZ/MQL5GPULibrary_LSTM/releases/tag/remindnn-v1.0.0) · [English](docs/RemindNN.en.md) · [Česky](docs/RemindNN.cs.md)
+
+- Train a new network in the Lazarus panel, the command-line worker or a MetaTrader 5 script. Compare each model against the unchanged close on later data.
+- Build graphs with GRU, LSTM, Elman RNN and dense layers. Run parallel selection with optional changes in layer width.
+- Keep inference running during training. Identify results by bar time and revision, activate a checkpoint explicitly and roll back one version.
+- Reproduce the [one-hour example](docs/RemindNN-check.md) offline. The Windows ZIP includes a synthetic series and compiled MT5 examples. CUDA training is a separate download.
+- Use the matching device module for the optional external learning rate and seed. The original `DN_*` entry points remain available.
+
+RemindNN and DNForecast have independent release numbers. For Studio and the ONNX client, use [DNForecast 3.3.0](https://github.com/RemindCZ/MQL5GPULibrary_LSTM/releases/tag/v3.3.0).
+
+## DNForecast 3.3.0
 
 - Build branched LSTM, GRU, RNN, Dense and Identity networks in the Studio layer editor. Persist the graph, learning rate, batch size and backend with experiments and schedules.
 - Train custom graphs on CPU or NVIDIA CUDA. The offline Windows release includes the CUDA training engine and its user-mode runtime libraries.

@@ -1,59 +1,58 @@
-# MQL5GPULibrary_LSTM — český návod
+![RemindNN od REMIND.CZ. Síť GRU a odhady další zavírací ceny na syntetické hodinové řadě.](media/remindnn.svg)
 
-## RemindNN 1.0 pro Windows x64
+[**Stáhnout pro Windows x64**](https://github.com/RemindCZ/MQL5GPULibrary_LSTM/releases/download/remindnn-v1.0.0/RemindNN-1.0.0-win64.zip) · [Návod pro MT5](RemindNN.cs.md) · [České zdrojáky s poznámkami](https://github.com/RemindCZ/MQL5GPULibrary_LSTM/tree/remindnn-cs) · [English](../readme.md)
 
-Zatímco se další síť učí, graf dál používá původní model. Každý odhad má čas svíčky i číslo verze. Po validaci můžete nejlepší síť uložit, nasadit a případně se vrátit k předchozí. Pro CPU stačí jediná DLL. Pro trénink na GPU je k dispozici modul CUDA. Model můžete připravit také v samostatném panelu v Lazaru.
+# RemindNN pro MetaTrader 5
 
-[Návod, zdrojové kódy a příklady](RemindNN.cs.md) · [RemindNN.dll](../MQL5/Libraries/RemindNN.dll) · [Trénink v MT5](../MQL5/Scripts/RemindNN_Train.ex5) · [Indikátor](../MQL5/Indicators/RemindNN_Price.ex5)
+Na první předpověď mi stačí jediný řádek v MQL5. Opíšu poslední zavírací cenu. Teprve když tuhle primitivní předpověď síť na dalších datech překoná, začíná mě zajímat, co se vlastně naučila.
 
-## DNForecast
+Proto v deníku najdete **obě chyby vedle sebe**. Na grafu uvidíte modrý bod tam, kde síť očekává zavírací cenu právě rozepsané svíčky. Každý výsledek si nese čas poslední uzavřené svíčky a číslo verze sítě.
 
-**[Stáhnout automatický instalátor pro MT5 a Windows x64](https://github.com/RemindCZ/MQL5GPULibrary_LSTM/releases/download/v3.3.0/DNForecast-3.3.0-MT5-Setup.exe)**. Spusťte EXE dvojklikem. Vyberte svůj terminál ze seznamu nebo zvolte jeho datovou složku ručně a klikněte na **Nainstalovat**. Instalátor do tohoto profilu přidá celý predikční balíček a ověří kontrolní součty souborů. Po dokončení obnovte v Navigátoru seznam indikátorů. Na graf AUDUSD H1 přidejte `DNForecast_Async` a v nastavení indikátoru povolte import DLL. [Podrobnosti instalace](MT5_SETUP.md)
+**[Tomáš Bělák](https://remind.cz/) · REMIND.CZ** &nbsp; / &nbsp; [Licence MIT](../LICENSE.txt) &nbsp; / &nbsp; [Výsledky sestavení](https://github.com/RemindCZ/MQL5GPULibrary_LSTM/actions/workflows/ci.yml)
 
-**DNForecast 3.0** zpracovává prognózy na pozadí ze stejného vstupu v MT5, Pythonu i C. Balíček obsahuje indikátor, referenci poslední ceny, ONNX Runtime pro CPU a volitelnou TCN pro AUDUSD H1. Historické testy porovnávají jednotlivé horizonty a do simulace obchodování zahrnují skutečné kotace bid/ask. [Instalace a manuál DLL](DNForecast.cs.md) · [PDF](DNForecast_Manual_cs.pdf) · [Výsledek na říjnových datech](research/ICTrading-2026-10.json)
+## Kde začít
 
-**Vlastní model pro BTCUSD.** Jednou přidejte na graf experta **DNForecast_Bridge** a otevřete **DNForecast Studio** z instalátoru. V prohlížeči zadejte BTCUSD, H1 a pomocné symboly brokera. Studio získá data, natrénuje síť a zobrazí chybu, intervaly, obchody i kapitál po nákladech. Pro opakování zvolte Automatizaci. Windows klient i server pracují bez Pythonu. [Postup pro MT5 i samostatný server](Native-Studio.cs.txt)
+[Balíček pro Windows](https://github.com/RemindCZ/MQL5GPULibrary_LSTM/releases/download/remindnn-v1.0.0/RemindNN-1.0.0-win64.zip) rozbalte do složky, kam můžete zapisovat. Najdete v něm panel v Lazaru, program pro dávkové zpracování, knihovnu a přeložené soubory pro MT5. Ukázku spustíte bez Pythonu, grafické karty NVIDIA i připojení k brokerovi.
 
-## Knihovna CUDA 2.3
+| Co mě zajímá | První krok |
+| --- | --- |
+| Chci vidět, jak se síť učí | Spusťte `RemindNNPanel.exe`. Přes **Otevřít historii MT5** vyberte `examples\remindnn\Demo-H1.csv` a stiskněte **Spustit trénink**. |
+| Chci odhad ve vlastním grafu | Do datové složky MT5 přeneste obsah složky `MQL5`. Na stejném grafu spusťte **RemindNN_Train** a potom přidejte **RemindNN_Price**. [Podrobný postup](RemindNN.cs.md#první-odhad-v-metatraderu-5) |
+| Chci trénovat na grafické kartě | Přidejte [modul pro CUDA 13](https://github.com/RemindCZ/MQL5GPULibrary_LSTM/releases/download/remindnn-v1.0.0/RemindNN-1.0.0-CUDA13-sm86.zip) a knihovny z místní instalace CUDA. [Požadavky](RemindNN.cs.md#cuda-13) |
+| Píšu vlastní aplikaci | Použijte rozhraní pro [C a C++](../include/RemindNN.h), [MQL5](../MQL5/Include/RemindNN.mqh) nebo [Free Pascal](../examples/remindnn/RemindNN.pas). |
 
-Autor: **Tomáš Bělák**. Verze **2.3.0** podporuje acyklické grafy LSTM, GRU, RNN, Dense a Identity s libovolnou hloubkou, šířkami, větvením, konkatenací a reziduálními součty v mezích paměti a validovaných rozměrů. Obsahuje AdamW, dropout, ořezávání gradientů, asynchronní trénink a checkpointy V4.
+Skript uloží i síť, která poslední cenu na validaci nepřekonala. Upozornění vypíše do deníku. Skript ani indikátor RemindNN neodesílají obchodní pokyny.
 
-**[Komplexní PDF manuál](MQL5GPULibrary_Manual_cs.pdf)** · [Text manuálu](MANUAL.cs.md) · [Ověřené testy](VALIDATION.md)
+## Co přesně je na obrázku
 
-Nový indikátor `LSTM_CrossAsset_Forecast` předpovídá několik budoucích uzavíracích cen cílového grafu s pomocí dalších trhů. Výchozí nastavení je AUDUSD H1 a NZDUSD, USDJPY, USDCAD; použijte přesné názvy z IC Trading Market Watch. Komodity lze zvolit také. Vstupem jsou uzavřené svíčky, normalizace používá jen trénovací období a kandidát musí standardně překonat persistenci na oddělené chronologické validaci. Bez vyhovujícího modelu se zobrazuje šedá reference. Žádná z uvedených měn nemá tímto doloženou predikovatelnost.
+Tyrkysová čára spojuje zavírací ceny ze [syntetické řady](../examples/remindnn/Demo-H1.csv). Každá oranžová tečka je odhad ze 17 předchozích cen. Zobrazil jsem posledních 64 ze 183 testovacích oken. Všimněte si hlavně míst, kde se řada otočila a síť ještě chvíli pokračovala původním směrem.
 
-Samostatné použití bez MT5 zajišťuje `python/mql5gpu.py` a příklady `examples/train_csv.py`, `examples/predict_csv.py`. Uložený model zahrnuje váhy i metadata normalizace; Windows x64, NVIDIA GPU a příslušný CUDA runtime jsou stále potřebné.
-
-## Sestavení
-
-Potřebujete 64bitová Windows, Visual Studio 2022 s C++ nástroji, kompatibilní NVIDIA CUDA Toolkit a ovladač, NVIDIA GPU, CMake 3.24+ a Python 3 pro testy.
+V rozbalené složce spusťte z PowerShellu následující příkaz. Pro další běh zvolte nové jméno výstupního souboru.
 
 ```powershell
-cmake -S . -B build -A x64 -DDN_BUILD_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=86
-cmake --build build --config Release --parallel 4
-ctest --test-dir build -C Release --output-on-failure
+.\RemindNNWorker.exe .\examples\remindnn\Demo-H1.csv demo.v4 cpu fit 8
 ```
 
-Architekturu `86` upravte podle GPU; odpovídá zde ověřené RTX 3060. DLL vznikne v `build/Release`. [Podrobnosti sestavení a testů](BUILDING.md).
+Síti vyšla na odložených datech střední kvadratická chyba **0,326314**, prostému opsání poslední ceny **0,408127**. V řadě jsou záměrně pravidelné složky. Výsledek slouží ke kontrole výpočtu. O ziskovosti na skutečném trhu nic nevypovídá. [Jak výpočet zopakovat](RemindNN-check.md) · [Hodnoty v grafu](media/demo-last64.csv)
 
-## Instalace do MT5
+## Co lze na síti změnit
 
-1. DLL zkopírujte do `MQL5/Libraries` v datové složce terminálu.
-2. Oba soubory z `MQL5/Include/` zkopírujte do `MQL5/Include`.
-3. Indikátory a skript `LSTM_SmokeTest.mq5` umístěte do odpovídajících složek. Soubor `LSTM_Pure_MTF_EA.mq5` patří při použití jako EA do `MQL5/Experts`.
-4. Zajistěte dostupnost CUDA runtime, cuBLAS a cuRAND pro proces terminálu, povolte import DLL a zdroje zkompilujte v MetaEditoru.
-5. Spusťte smoke test se syntetickými daty. Skript neprovádí obchody.
+```text
+GRU 12 linear 0 concat -1
+Dense 8 tanh 0 concat 0
+```
 
-## Důležité podmínky rozhraní
+Takto vypadá výchozí zapojení v panelu. Dvanáct buněk GRU zpracuje 16 po sobě jdoucích výnosů. Za nimi je osm neuronů s aktivací tanh a lineární výstup. V editoru lze přidat LSTM, Elmanovu síť i další větve. Výstupy můžete spojit vedle sebe nebo při stejné šířce sečíst.
 
-- `DN_AddLayerEx`: `act=0` LSTM, `1` GRU, `2` RNN. `ln` musí být nula; layer normalization není implementována.
-- `layout=0`; vstupní pole má pořadí vzorek → čas → příznak. `in=délka_sekvence*počet_příznaků`.
-- Rozměry musí být kladné, dropout v intervalu 0 až méně než 1, hodnoty konečné a reprezentovatelné jako float32.
-- Během tréninku jsou dostupné stav, telemetrie, výsledky a požadavek na zastavení. Predikce, změny a serializace stejného modelu vracejí neúspěch bez čekání.
-- Pořadí desetinných výstupů `DN_GetProgressAll` začíná **lr, mse, best_mse**.
-- `DN_Free` požádá o zastavení a počká na dokončení pracovníka. Poté handle nepoužívejte.
-- Neplatný checkpoint zachová původní model. Úspěšné načtení obnoví váhy a architekturu, ale vymaže trénovací data a stav optimalizátoru.
+- **Trénink** změří i původní váhy. Při stagnaci snižuje rychlost učení a uchová nejlepší výsledek z validace. Worker jej pak prověří na poslední pětině dat.
+- **Evoluce** učí více sítí souběžně. Kříží kompatibilní vrstvy, mění váhy, rychlost učení a volitelně i počty neuronů. V panelu běží čtyři sítě ve třech generacích.
+- **Predikce** používá CPU. Během tréninku může graf dál pracovat s původní sítí. V rozhraní DLL lze novou verzi aktivovat a vrátit se k té předchozí.
 
-[Úplný kontrakt API](API.md) · [Přehled oprav](../CHANGELOG.md)
+## Další nástroje v repozitáři
 
-Nový indikátor a smoke test byly zkompilovány v IC Trading MetaEditoru bez chyb a varování. Předpřipravený balíček obsahuje DLL i EX5 a instalátor; konkrétní brokerovou historii a běh na živém grafu je nutné ověřit v terminálu. Testy knihovny neověřují výnosnost obchodní strategie.
+| Nástroj | K čemu se hodí | Odkazy |
+| --- | --- | --- |
+| **DNForecast 3.3** | Více trhů, Studio, ONNX a plánované tréninky | [Instalátor pro Windows](https://github.com/RemindCZ/MQL5GPULibrary_LSTM/releases/download/v3.3.0/DNForecast-3.3.0-MT5-Setup.exe) · [Český manuál](DNForecast.cs.md) · [Studio](Native-Studio.cs.txt) |
+| **MQL5GPULibrary_LSTM 2.3** | Přímé sestavení grafu v CUDA přes původní funkce `DN_*` | [Příručka](MANUAL.cs.md) · [PDF](MQL5GPULibrary_Manual_cs.pdf) · [API](API.md) |
+
+[Sestavení a příklady](RemindNN.cs.md) · [Přehled změn](../CHANGELOG.md) · [Nahlásit chybu](https://github.com/RemindCZ/MQL5GPULibrary_LSTM/issues/new/choose) · [REMIND.CZ](https://remind.cz/)
