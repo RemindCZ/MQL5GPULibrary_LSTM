@@ -1,5 +1,13 @@
 # MQL5GPULibrary_LSTM
 
+## RemindNN 1.0 · Windows x64
+
+Train a recurrent network while your MT5 chart continues using the current model. Each forecast carries its bar time and model revision. Compare the candidate with the unchanged close, inspect its layers and switch versions explicitly. CPU training and inference run from one DLL. CUDA training, a Lazarus panel and a command-line worker are optional.
+
+[Setup and examples](docs/RemindNN.en.md) · [Česky](docs/RemindNN.cs.md) · [RemindNN.dll](MQL5/Libraries/RemindNN.dll) · [MT5 training script](MQL5/Scripts/RemindNN_Train.ex5) · [MT5 indicator](MQL5/Indicators/RemindNN_Price.ex5) · [C API](include/RemindNN.h)
+
+## DNForecast 3.3
+
 **DNForecast 3.3** runs asynchronous multi-market forecasts from MetaTrader 5, Python and C. The Windows x64 distribution includes a CPU reference, ONNX Runtime, a trained six-horizon AUDUSD H1 TCN and the compiled indicator. Each forecast carries a bar origin. Clients submit a copied window and poll for results while other charts continue running.
 
 [Download the Windows release](https://github.com/RemindCZ/MQL5GPULibrary_LSTM/releases/tag/v3.3.0) · [Czech PDF manual](docs/DNForecast_Manual_cs.pdf) · [C ABI](include/DNForecast.h) · [Research and architecture](docs/ARCHITEKTURA.cs.md)

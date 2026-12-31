@@ -18,7 +18,8 @@ const Field fields[]={&dn::LayerState::weights,&dn::LayerState::bias,&dn::LayerS
     &dn::LayerState::candidate_h,&dn::LayerState::bias_x,&dn::LayerState::bias_h};
 class Cpu final:public Engine {
     dn::ModelState net,best,grad,mom,vel;
-    int steps,features,h,batch,rows,updates=0;
+    int steps,features,h,batch,rows;
+    int64_t updates=0;
     double rate;
     const double *training,*labels;
     std::mt19937 rng{37};
@@ -31,8 +32,8 @@ class Cpu final:public Engine {
         a.resize(count);for(auto& v:a)v=rand(rng);
     }
     void zero(dn::ModelState& m) {
-        for(auto& l:m.layers)for(auto field:fields)std::fill((l.*field).begin(),(l.*field).end(),0);
-        std::fill(m.weights.begin(),m.weights.end(),0);std::fill(m.bias.begin(),m.bias.end(),0);
+        for(auto& l:m.layers)for(auto field:fields)std::fill((l.*field).begin(),(l.*field).end(),0.f);
+        std::fill(m.weights.begin(),m.weights.end(),0.f);std::fill(m.bias.begin(),m.bias.end(),0.f);
     }
     void forward(const double* x,bool train,double* result) {
         raw.resize(steps*features);
@@ -97,7 +98,7 @@ class Cpu final:public Engine {
             for(int t=steps-1;t>=0;t--) {
                 const float* prev=t?c.state.data()+(t-1)*H:zeros.data();
                 const float* x=c.input.data()+t*I;const float* g=c.gates.data()+t*(G+2)*H;
-                std::fill(previous.begin(),previous.end(),0);std::fill(dx.begin(),dx.end(),0);
+                std::fill(previous.begin(),previous.end(),0.f);std::fill(dx.begin(),dx.end(),0.f);
                 for(int k=0;k<H;k++) {
                     int pos=t*H+k;float d=dh[k]+c.above[pos]*c.mask[pos];
                     if(l.type==4){dx[k]=d;continue;}
@@ -130,12 +131,27 @@ class Cpu final:public Engine {
             }
         }
     }
-    void update(int count) {
+    void update(int count,bool managed) {
+        // The legacy Studio trainer uses coordinate clipping. The new ABI
+        // clips one global gradient, including GRU candidate and output tensors.
+        double scale=1.0/count;
+        if(managed) {
+            double sq=0;
+            auto measure=[&](const Floats& values) {
+                for(float value:values)sq+=double(value)*value;
+            };
+            for(const auto& l:grad.layers)for(auto f:fields)measure(l.*f);
+            measure(grad.weights);measure(grad.bias);
+            if(!std::isfinite(sq))throw std::runtime_error("Non-finite gradient");
+            if(sq>25.0*count*count)scale=5.0/std::sqrt(sq);
+        }
         ++updates;double alpha=rate*std::sqrt(1-std::pow(.999,updates))/(1-std::pow(.9,updates));
+        const double eps=managed?1e-8*std::sqrt(1-std::pow(.999,updates)):1e-8;
         auto step=[&](Floats& w,const Floats& g,Floats& m,Floats& v){
             for(size_t i=0;i<w.size();i++){
-                float d=std::clamp(g[i]/count,-5.f,5.f);m[i]=.9f*m[i]+.1f*d;v[i]=.999f*v[i]+.001f*d*d;
-                w[i]-=float(alpha*m[i]/(std::sqrt(v[i])+1e-8));
+                float d=managed?float(g[i]*scale):std::clamp(g[i]/count,-5.f,5.f);
+                m[i]=.9f*m[i]+.1f*d;v[i]=.999f*v[i]+.001f*d*d;
+                w[i]-=float(alpha*m[i]/(std::sqrt(v[i])+eps));
             }
         };
         for(size_t i=0;i<net.layers.size();i++)for(auto f:fields)
@@ -145,6 +161,7 @@ class Cpu final:public Engine {
 public:
     Cpu(const Config& c,int s,int f,int out,const double* x,const double* y,int n):
         steps(s),features(f),h(out),batch(c.batch),rows(n),rate(c.rate),training(x),labels(y),order(n) {
+        rng.seed(c.seed);
         net.graph=true;net.input=f;net.sequence=s;net.output=h;std::vector<int> widths;
         for(const auto& node:c.layers) {
             dn::LayerState l;l.type=node.type<3?2-node.type:node.type;l.node=node.node;l.dropout=node.dropout;
@@ -157,18 +174,30 @@ public:
         net.output_node=int(widths.size())-1;net.output_input=widths.back();
         init(net.weights,h*widths.back(),widths.back());net.bias.resize(h);
         zeros.resize(*std::max_element(widths.begin(),widths.end()));cache.resize(widths.size());
-        grad=net;zero(grad);mom=vel=grad;std::iota(order.begin(),order.end(),0);
+        if(n) {grad=net;zero(grad);mom=vel=grad;std::iota(order.begin(),order.end(),0);}
     }
-    void epoch() override {
+    Cpu(const dn::ModelState& initial,int mb,unsigned seed,const double* x,const double* y,int n):
+        net(initial),steps(net.sequence),features(net.input),h(net.output),batch(mb),rows(n),
+        rate(.001),training(x),labels(y),rng(seed),order(n) {
+        for(const auto& layer:net.layers)zeros.resize(std::max(zeros.size(),size_t(layer.hidden)));
+        cache.resize(net.layers.size());
+        if(n) {grad=net;zero(grad);mom=vel=grad;std::iota(order.begin(),order.end(),0);}
+    }
+    void pass(const std::atomic<bool>* stop) {
+        if(!rows)throw std::logic_error("Inference-only graph");
         std::shuffle(order.begin(),order.end(),rng);std::vector<double> out(h);
         for(int begin=0;begin<rows;begin+=batch) {
+            if(stop && stop->load())return;
             zero(grad);int end=std::min(rows,begin+batch);
             for(int i=begin;i<end;i++) {
+                if(stop && stop->load())return;
                 int n=order[i];forward(training+size_t(n)*steps*features,true,out.data());backward(out.data(),labels+n*h);
             }
-            update(end-begin);
+            update(end-begin,stop!=nullptr);
         }
     }
+    void epoch() override {pass(nullptr);}
+    void train_epoch(double lr,const std::atomic<bool>& cancel) override {rate=lr;pass(&cancel);}
     void predict(const double* x,int n,double* y) override {
         for(int i=0;i<n;i++)forward(x+size_t(i)*steps*features,false,y+i*h);
     }
@@ -176,6 +205,12 @@ public:
     void save_best() override{best=net;}
     void restore_best() override{net=best;}
 };
+}
+std::unique_ptr<Engine> from_cpu(const dn::ModelState& state,int mb,unsigned seed,const double* x,const double* y,int n) {
+    return std::make_unique<Cpu>(state,mb,seed,x,y,n);
+}
+dn::ModelState initialize(const Config& c,int steps,int features,int h) {
+    return Cpu(c,steps,features,h,nullptr,nullptr,0).weights();
 }
 std::unique_ptr<Engine> cpu(const Config& c,int s,int f,int h,const double* x,const double* y,int n) {
     return std::make_unique<Cpu>(c,s,f,h,x,y,n);

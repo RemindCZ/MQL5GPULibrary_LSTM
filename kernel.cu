@@ -2602,6 +2602,13 @@ public:
     }
     void SetMiniBatchSize(int mbs) { mini_batch_size = mbs; }
 
+    // Used only by the optional RemindNN trainer. DN_Train keeps its historical
+    // per-call cosine schedule unless this handle explicitly opts out.
+    void UseExternalRate(unsigned seed) {
+        host_rng.seed(seed);
+        lr_scheduler.reset();
+    }
+
     bool ValidateShape(int batch, int in_dim, int out_dim, int layout) const {
         if (layout != 0 || seq_len <= 0 || in_dim <= 0 || in_dim % seq_len ||
             !dn::product(batch, in_dim) || !dn::product(batch, out_dim)) return false;
@@ -3127,6 +3134,14 @@ DLL_EXPORT MQL_BOOL DLL_CALL DN_SetSequenceLength(int h, int seq_len) try {
     net->SetSequenceLength(seq_len);
     return MQL_TRUE;
 } catch (const std::exception& e) { SetError(L"%S: %S", "DN_SetSequenceLength", e.what()); return 0; } catch (...) { SetError(L"Unhandled DLL exception"); return 0; }
+
+DLL_EXPORT MQL_BOOL DLL_CALL DN_UseExternalRate(int h, int seed) try {
+    std::unique_lock<std::shared_mutex> lock;
+    auto net=FindAndLockExclusive(h,lock);
+    if (!net) return MQL_FALSE;
+    net->UseExternalRate(static_cast<unsigned>(seed));
+    return MQL_TRUE;
+} catch (...) { SetError(L"Cannot enable external learning rate"); return MQL_FALSE; }
 
 DLL_EXPORT MQL_BOOL DLL_CALL DN_SetMiniBatchSize(int h, int mbs) try {
     std::shared_ptr<SequenceModel> net;

@@ -1,5 +1,13 @@
 # MQL5GPULibrary_LSTM — český návod
 
+## RemindNN 1.0 pro Windows x64
+
+Zatímco se další síť učí, graf dál používá původní model. Každý odhad má čas svíčky i číslo verze. Po validaci můžete nejlepší síť uložit, nasadit a případně se vrátit k předchozí. Pro CPU stačí jediná DLL. Pro trénink na GPU je k dispozici modul CUDA. Model můžete připravit také v samostatném panelu v Lazaru.
+
+[Návod, zdrojové kódy a příklady](RemindNN.cs.md) · [RemindNN.dll](../MQL5/Libraries/RemindNN.dll) · [Trénink v MT5](../MQL5/Scripts/RemindNN_Train.ex5) · [Indikátor](../MQL5/Indicators/RemindNN_Price.ex5)
+
+## DNForecast
+
 **[Stáhnout automatický instalátor pro MT5 a Windows x64](https://github.com/RemindCZ/MQL5GPULibrary_LSTM/releases/download/v3.3.0/DNForecast-3.3.0-MT5-Setup.exe)**. Spusťte EXE dvojklikem. Vyberte svůj terminál ze seznamu nebo zvolte jeho datovou složku ručně a klikněte na **Nainstalovat**. Instalátor do tohoto profilu přidá celý predikční balíček a ověří kontrolní součty souborů. Po dokončení obnovte v Navigátoru seznam indikátorů. Na graf AUDUSD H1 přidejte `DNForecast_Async` a v nastavení indikátoru povolte import DLL. [Podrobnosti instalace](MT5_SETUP.md)
 
 **DNForecast 3.0** zpracovává prognózy na pozadí ze stejného vstupu v MT5, Pythonu i C. Balíček obsahuje indikátor, referenci poslední ceny, ONNX Runtime pro CPU a volitelnou TCN pro AUDUSD H1. Historické testy porovnávají jednotlivé horizonty a do simulace obchodování zahrnují skutečné kotace bid/ask. [Instalace a manuál DLL](DNForecast.cs.md) · [PDF](DNForecast_Manual_cs.pdf) · [Výsledek na říjnových datech](research/ICTrading-2026-10.json)

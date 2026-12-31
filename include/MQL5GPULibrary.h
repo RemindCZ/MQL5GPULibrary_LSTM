@@ -26,6 +26,8 @@ DN_API int DN_CALL DN_Create(void);
 DN_API void DN_CALL DN_Free(int h);
 DN_API int DN_CALL DN_SetSequenceLength(int h, int seq_len);
 DN_API int DN_CALL DN_SetMiniBatchSize(int h, int mbs);
+/* Opt in for the handle lifetime. The caller schedules LR and seeds batch shuffling. */
+DN_API int DN_CALL DN_UseExternalRate(int h, int seed);
 DN_API int DN_CALL DN_AddLayerEx(int h, int in, int out, int act, int ln, double drop);
 DN_API int DN_CALL DN_AddGRULayer(int h, int in, int out, double drop);
 DN_API int DN_CALL DN_AddRNNLayer(int h, int in, int out, double drop);

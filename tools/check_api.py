@@ -18,10 +18,11 @@ def signatures(text, pattern, mql=False):
                 raise ValueError(f'{name}: cannot parse {argument!r}')
             const, dtype, pointer, param_name, array = match.groups()
             if mql and pointer:
-                expected_array = param_name in ('X', 'T', 'Y', 'buf', 'parents','contract','model','closes','features','output','text','metrics')
+                expected_array = param_name in ('X','T','Y','buf','parents','contract','model','closes','features',
+                    'output','text','metrics','out','values','x','y','graph','records','logits','prob','states','gradient')
                 if bool(array) != expected_array:
                     raise ValueError(f'{name}: incorrect MQL array/scalar reference for {param_name}')
-            if name.startswith('DN3_'):
+            if name.startswith(('DN3_', 'RNN_')):
                 dtype={'long':'int64_t','uchar':'byte','char':'byte','uint8_t':'byte'}.get(dtype,dtype)
             types.append((bool(const), dtype, bool(pointer)))
         result[name] = ({'long':'int64_t','MQL_BOOL':'int'}.get(return_type,return_type), types)
@@ -41,13 +42,20 @@ def main():
     imports = signatures((ROOT/'MQL5/Include/DNForecast.mqh').read_text(), r'(\w+)\s+(DN3_\w+)\((.*?)\);',mql=True)
     if len(v3)!=12 or v3!=imports:
         raise SystemExit('DN3 C header and MQL imports differ')
+    rnn = signatures((ROOT/'include/RemindNN.h').read_text(encoding='utf-8'), r'RNN_API\s+(\w+)\s+(RNN_\w+)\((.*?)\);')
+    bindings = signatures((ROOT/'MQL5/Include/RemindNN.mqh').read_text(encoding='utf-8'), r'(\w+)\s+(RNN_\w+)\((.*?)\);',mql=True)
+    if not rnn or rnn!=bindings:
+        raise SystemExit(f'RemindNN C and MQL imports differ: {[k for k in rnn.keys()|bindings.keys() if rnn.get(k)!=bindings.get(k)]}')
     for path in (ROOT / 'MQL5').rglob('*.mq5'):
         text = path.read_text(encoding='utf-8-sig')
-        for prefix,known,include in [('DN_',source,'MQL5GPULibrary.mqh'),('DN3_',v3,'DNForecast.mqh')]:
+        for prefix,known,include in [('DN_',source,'MQL5GPULibrary.mqh'),('DN3_',v3,'DNForecast.mqh'),
+                                     ('RNN_',rnn,'RemindNN.mqh')]:
             calls=set(re.findall(r'\b('+prefix+r'\w+)\s*\(',text))
-            if calls and (calls-known.keys() or f'#include <{include}>' not in text):
+            imports_header = (f'#include <{include}>' in text or
+                              f'#include "..\\Include\\{include}"' in text)
+            if calls and (calls-known.keys() or not imports_header):
                 raise SystemExit(f'{path}: missing {include} or unknown calls {calls-known.keys()}')
-    print(f'{len(source)} exports match C and MQL declarations; examples use the shared include.')
+    print(f'{len(source)} CUDA and {len(rnn)} RemindNN signatures match the MQL imports.')
 
 
 if __name__ == '__main__':

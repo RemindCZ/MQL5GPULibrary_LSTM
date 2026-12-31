@@ -40,7 +40,7 @@ foreach($file in @('LICENSE.txt','include\DNForecast.h','include\DNForecastTrain
     'docs\DNForecast_Manual_cs.pdf','docs\research\ICTrading-2026-10.json',
     'tools\Install-MT5.ps1','examples\forecast.c','examples\train_native.cpp','include\checkpoint.h',
     'include\model_validation.h','include\topology.h','include\MQL5GPULibrary.h','src\graph_fit.h',
-    'src\graph_fit.cpp','src\graph_cpu.cpp','src\graph_cuda.cpp','src\graph_onnx.cpp','src\onnx_writer.h')) {
+    'src\graph_fit.cpp','src\graph_config.cpp','src\graph_cpu.cpp','src\graph_cuda.cpp','src\graph_onnx.cpp','src\onnx_writer.h')) {
     $map[(Join-Path $root $file)]=$file
 }
 foreach($ext in @('mq5','ex5')) {

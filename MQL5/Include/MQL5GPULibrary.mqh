@@ -15,6 +15,7 @@ int DN_GetSequenceLength(int h);
 int DN_Create();
 void DN_Free(int h);
 int DN_SetSequenceLength(int h, int seq_len);
+int DN_UseExternalRate(int h, int seed);
 int DN_SetMiniBatchSize(int h, int mbs);
 int DN_AddLayerEx(int h, int in, int out, int act, int ln, double drop);
 int DN_AddGRULayer(int h, int in, int out, double drop);
